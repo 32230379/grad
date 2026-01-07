@@ -1,0 +1,277 @@
+@startuml
+' ER diagram for Branch <-> Warehouse System
+' Save as ERD.puml and render with PlantUML
+
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * id : bigint <<PK>>
+  --
+  username : varchar
+  password : varchar
+  email : varchar
+  role_id : bigint <<FK>>
+  branch_id : bigint <<FK>>
+  full_name : varchar
+}
+
+entity "roles" as roles {
+  * id : bigint <<PK>>
+  name : varchar
+  description : text
+}
+
+entity "branches" as branches {
+  * id : bigint <<PK>>
+  code : varchar
+  name : varchar
+  connection_info : text
+}
+
+entity "products" as products {
+  * id : bigint <<PK>>
+  item_barcode : varchar
+  sku : varchar
+  name : varchar
+  description : text
+  unit : varchar
+  brand : varchar
+}
+
+entity "product_mapping" as product_mapping {
+  * id : bigint <<PK>>
+  branch_product_code : varchar
+  warehouse_product_id : bigint <<FK>>
+}
+
+entity "suppliers" as suppliers {
+  * id : bigint <<PK>>
+  name : varchar
+  contact : varchar
+  address : text
+}
+
+entity "purchase_orders" as purchase_orders {
+  * id : bigint <<PK>>
+  po_number : varchar
+  supplier_id : bigint <<FK>>
+  expected_date : date
+  status : varchar
+}
+
+entity "purchase_order_items" as purchase_order_items {
+  * id : bigint <<PK>>
+  purchase_order_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  qty_ordered : int
+  qty_received : int
+}
+
+entity "receivings" as receivings {
+  * id : bigint <<PK>>
+  receiving_no : varchar
+  purchase_order_id : bigint <<FK>>
+  received_at : datetime
+  user_id : bigint <<FK>>
+}
+
+entity "receiving_items" as receiving_items {
+  * id : bigint <<PK>>
+  receiving_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  qty_received : int
+  expiry_date : date
+  plate_id : bigint <<FK>>
+}
+
+entity "plates" as plates {
+  * id : bigint <<PK>>
+  plate_id : varchar
+  status : varchar
+  assigned_work_id : varchar
+}
+
+entity "plate_items" as plate_items {
+  * id : bigint <<PK>>
+  plate_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  qty : int
+}
+
+entity "locations" as locations {
+  * id : bigint <<PK>>
+  code : varchar
+  zone_id : bigint <<FK>>
+  capacity : int
+}
+
+entity "zones" as zones {
+  * id : bigint <<PK>>
+  name : varchar
+  description : varchar
+}
+
+entity "inventory" as inventory {
+  * id : bigint <<PK>>
+  product_id : bigint <<FK>>
+  total_qty : int
+  reserved_qty : int
+  available_qty : int
+}
+
+entity "inventory_locations" as inventory_locations {
+  * id : bigint <<PK>>
+  product_id : bigint <<FK>>
+  location_id : bigint <<FK>>
+  qty : int
+  lot : varchar
+  expiry_date : date
+}
+
+entity "order_requests" as order_requests {
+  * id : bigint <<PK>>
+  work_id : varchar
+  branch_id : bigint <<FK>>
+  created_at : datetime
+  status : varchar
+}
+
+entity "order_request_items" as order_request_items {
+  * id : bigint <<PK>>
+  order_request_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  qty : int
+}
+
+entity "picking_orders" as picking_orders {
+  * id : bigint <<PK>>
+  work_id : varchar
+  order_request_id : bigint <<FK>>
+  status : varchar
+  assigned_picker_id : bigint <<FK>>
+}
+
+entity "picking_order_items" as picking_order_items {
+  * id : bigint <<PK>>
+  picking_order_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  location_id : bigint <<FK>>
+  qty_to_pick : int
+  qty_picked : int
+}
+
+entity "picking_log" as picking_log {
+  * id : bigint <<PK>>
+  picking_order_item_id : bigint <<FK>>
+  user_id : bigint <<FK>>
+  qty : int
+  picked_at : datetime
+  duration_seconds : int
+}
+
+entity "qc_records" as qc_records {
+  * id : bigint <<PK>>
+  picking_order_item_id : bigint <<FK>>
+  user_id : bigint <<FK>>
+  verified_qty : int
+  status : varchar
+  notes : text
+}
+
+entity "loadings" as loadings {
+  * id : bigint <<PK>>
+  picking_order_id : bigint <<FK>>
+  plate_id : bigint <<FK>>
+  loaded_by : bigint <<FK>>
+  loaded_at : datetime
+}
+
+entity "postings" as postings {
+  * id : bigint <<PK>>
+  picking_order_id : bigint <<FK>>
+  posted_at : datetime
+  status : varchar
+  response : text
+}
+
+entity "putaways" as putaways {
+  * id : bigint <<PK>>
+  receiving_item_id : bigint <<FK>>
+  to_location_id : bigint <<FK>>
+  qty : int
+  putaway_by : bigint <<FK>>
+  putaway_at : datetime
+}
+
+entity "lowering_orders" as lowering_orders {
+  * id : bigint <<PK>>
+  created_by : bigint <<FK>>
+  status : varchar
+}
+
+entity "lowering_order_items" as lowering_order_items {
+  * id : bigint <<PK>>
+  lowering_order_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  from_location_id : bigint <<FK>>
+  to_location_id : bigint <<FK>>
+  qty : int
+}
+
+entity "transfer_orders" as transfer_orders {
+  * id : bigint <<PK>>
+  from_location_id : bigint <<FK>>
+  to_location_id : bigint <<FK>>
+  created_by : bigint <<FK>>
+  status : varchar
+}
+
+entity "sync_logs" as sync_logs {
+  * id : bigint <<PK>>
+  source : varchar
+  target : varchar
+  event : varchar
+  details : text
+  created_at : datetime
+}
+
+entity "audit_log" as audit_log {
+  * id : bigint <<PK>>
+  entity : varchar
+  entity_id : bigint
+  action : varchar
+  user_id : bigint <<FK>>
+  created_at : datetime
+}
+
+' Relationships
+roles ||--o{ users : "has"
+branches ||--o{ users : "hosts"
+branches ||--o{ order_requests : "creates from"
+products ||--o{ product_mapping : "mapped by"
+products ||--o{ purchase_order_items : "is in"
+suppliers ||--o{ purchase_orders : "supplies"
+purchase_orders ||--o{ purchase_order_items : "contains"
+purchase_orders ||--o{ receivings : "receives"
+receivings ||--o{ receiving_items : "contains"
+receiving_items }o--|| plates : "assigned to"
+plates ||--o{ plate_items : "contains"
+products ||--o{ plate_items : "stored on"
+products ||--o{ inventory : "tracked in"
+products ||--o{ inventory_locations : "stored at"
+locations ||--o{ inventory_locations : "hosts"
+zones ||--o{ locations : "has"
+order_requests ||--o{ order_request_items : "contains"
+order_requests ||--o{ picking_orders : "creates"
+picking_orders ||--o{ picking_order_items : "contains"
+picking_order_items ||--o{ picking_log : "logged in"
+picking_order_items ||--o{ qc_records : "qc"
+picking_orders ||--o{ loadings : "loaded in"
+loadings }o--|| plates : "using"
+picking_orders ||--o{ postings : "posted"
+receiving_items ||--o{ putaways : "put away"
+lowering_orders ||--o{ lowering_order_items : "contains"
+transfer_orders ||--o{ lowering_order_items : "may reference"
+
+@enduml

@@ -1,0 +1,98 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Branch Manager" as BranchManager
+actor "Branch Cashier" as BranchCashier
+actor "Warehouse Manager" as WarehouseManager
+actor "Picker" as Picker
+actor "Receiver" as Receiver
+actor "Loader" as Loader
+actor "Quantity Controller (QC)" as QC
+actor "Putaway Staff" as Putaway
+actor "Admin" as Admin
+actor "System" as SystemActor
+actor "Branch Stock Monitor" as BranchMonitor
+actor "Warehouse Stock Monitor" as WarehouseMonitor
+actor "User (All)" as UserAll
+
+package "Branch System" {
+  usecase UC001 as "Login to System"
+  usecase UC002 as "Create Branch Order"
+  usecase UC020 as "Process Sales Transaction"
+  usecase UC021 as "View Branch Inventory"
+  usecase UC023 as "View Sales History"
+}
+
+package "Warehouse System" {
+  usecase UC003 as "Automatic Order Synchronization"
+  usecase UC004 as "Pick Items from Inventory"
+  usecase UC005 as "Receive Items from Supplier"
+  usecase UC006 as "Put Away Received Items"
+  usecase UC007 as "Quality Control Check"
+  usecase UC008 as "Load Items for Shipment"
+  usecase UC009 as "Post Completed Order to Branch"
+  usecase UC010 as "View Warehouse Dashboard"
+  usecase UC011 as "Search Inventory Item"
+  usecase UC012 as "Manage Suppliers"
+  usecase UC013 as "Create Purchase Order"
+  usecase UC014 as "View Picking Order Details"
+  usecase UC015 as "View Employee Productivity Report"
+  usecase UC016 as "Manage Inventory"
+  usecase UC017 as "Create Lowering Order"
+  usecase UC018 as "Manage Zones & Locations"
+
+
+  usecase UC025 as "View Plate Details"
+  usecase UC026 as "Verify Plate"
+ 
+ 
+  usecase UC029 as "View Purchase Order Details"
+  
+}
+
+' Associations - Branch System actors
+UserAll --> UC001
+BranchManager --> UC002
+BranchCashier --> UC020
+BranchManager --> UC021
+BranchManager --> UC023
+
+' Associations - Warehouse System actors
+WarehouseManager --> UC010
+WarehouseManager --> UC009
+WarehouseManager --> UC013
+WarehouseManager --> UC012
+WarehouseManager --> UC029
+WarehouseManager --> UC011
+WarehouseManager --> UC014
+WarehouseManager --> UC015
+
+Receiver --> UC005
+Putaway --> UC006
+Picker --> UC004
+QC --> UC007
+Loader --> UC008
+Loader --> UC025
+Loader --> UC026
+
+' System automatic flows
+SystemActor --> UC003
+SystemActor --> UC017
+
+' Monitoring & admin
+BranchMonitor --> UC021
+WarehouseMonitor --> UC010
+Admin --> UC012
+Admin --> UC016
+Admin --> UC018
+Admin --> UC022
+
+' Cross-system links (notes)
+UC002 .down.> UC003 : "triggers"
+UC004 .down.> UC007 : "ready for QC"
+UC007 .down.> UC008 : "QC complete"
+UC008 .down.> UC009 : "loaded -> post"
+UC005 .down.> UC006 : "received -> putaway"
+
+@enduml

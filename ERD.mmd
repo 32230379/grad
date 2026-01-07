@@ -1,0 +1,148 @@
+%% ERD for Branch ↔ Warehouse Integration
+%% Render with a Mermaid-capable viewer (VS Code Mermaid Preview, mermaid.live, or mmdc)
+
+erDiagram
+    PRODUCTS {
+        int product_id PK
+        string product_code
+        string product_name
+        bool is_active
+    }
+
+    ORDER_REQUESTS {
+        int order_id PK
+        string order_number
+        string barcode
+        int branch_id
+        string status
+        datetime created_at
+    }
+
+    ORDER_REQUEST_ITEMS {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+    }
+
+    PICKING_ORDERS {
+        int id PK
+        string work_id PK
+        string branch
+        string status
+        datetime created_at
+    }
+
+    PICKING_ORDER_ITEMS {
+        int id PK
+        string work_id FK
+        string item_barcode FK
+        int quantity_required
+        int quantity_picked
+        string location_code
+    }
+
+    INVENTORY {
+        int id PK
+        string item_barcode
+        string location_code
+        int quantity
+        datetime last_update
+    }
+
+    ADDDESC {
+        int id PK
+        string barcode
+        string name
+        text description
+    }
+
+    PICKING_LOG {
+        int id PK
+        string work_id FK
+        string item_barcode FK
+        int quantity_picked
+        datetime picked_at
+    }
+
+    RECEIVING {
+        int id PK
+        string plate_id
+        string item_barcode
+        int quantity
+        date expiry_date
+        datetime receive_date
+    }
+
+    PUTAWAY {
+        int id PK
+        string plate_id
+        string item_barcode
+        string from_location
+        string to_location
+        int quantity
+        datetime moved_at
+    }
+
+    USERS {
+        int id PK
+        string name
+        string password_hash
+        string role
+    }
+
+    PURCHASE_ORDERS {
+        int id PK
+        string po_number
+        int supplier_id FK
+        string status
+        datetime created_at
+    }
+
+    PURCHASE_ORDER_ITEMS {
+        int id PK
+        int po_id FK
+        string item_barcode
+        int quantity_ordered
+    }
+
+    SUPPLIERS {
+        int id PK
+        string name
+        string contact_info
+    }
+
+    LOCATIONS {
+        int id PK
+        string location_code
+        string area
+    }
+
+    -- Relationships
+    PRODUCTS ||--o{ ORDER_REQUEST_ITEMS : "product_id"
+    ORDER_REQUESTS ||--o{ ORDER_REQUEST_ITEMS : "order_id"
+
+    PICKING_ORDERS ||--o{ PICKING_ORDER_ITEMS : "work_id"
+    PICKING_ORDER_ITEMS }o--|| INVENTORY : "item_barcode"
+
+    ADDDESC ||--|| INVENTORY : "barcode = item_barcode"
+    PRODUCTS }|..|{ INVENTORY : "product_code = item_barcode (mapping)"
+
+    PICKING_ORDERS ||--o{ PICKING_LOG : "work_id"
+
+    PURCHASE_ORDERS ||--o{ PURCHASE_ORDER_ITEMS : "po_id"
+    SUPPLIERS ||--o{ PURCHASE_ORDERS : "supplier_id"
+
+    LOCATIONS ||--o{ INVENTORY : "location_code"
+
+    RECEIVING ||--o{ PUTAWAY : "plate_id"
+
+    USERS ||--o{ PICKING_LOG : "user actions"
+
+%% Notes:
+%% - `product_code` in `PRODUCTS` must match `item_barcode` in `INVENTORY` for automatic mapping.
+%% - `work_id` (branch barcode) maps 1:1 to warehouse `PICKING_ORDERS.work_id`.
+%% - Use Mermaid preview or mermaid-cli (mmdc) to export PNG/SVG.
+
+%% Rendering example (mermaid-cli):
+%% mmdc -i ERD.mmd -o ERD.png
